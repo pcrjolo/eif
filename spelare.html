@@ -14,7 +14,67 @@
 
   <main>
     <h1>Spelarvy</h1>
-    <!-- Person 2 Nina bygger innehållet här -->
+
+    <!-- Här ska spelarens träningskort visas. -->
+    <section id="traningar">
+  <h2>Träningar</h2>
+
+  <!-- De fyra första träningskorten visas alltid här. -->
+  <div id="forsta-traningarna"></div>
+
+  <!-- Webbläsaren öppnar och stänger resten när spelaren klickar på Visa mer. -->
+  <details id="fler-traningar" hidden>
+    <summary>Visa alla träningar</summary>
+    <div id="ovriga-traningarna"></div>
+  </details>
+</section>
+
+<!-- Här visar JavaScript lagets demomatch. -->
+<section id="matcher">
+ 
+<!-- Här visar JavaScript matcherna för spelarens lag. -->
+    <section id="matcher">
+      <h2>Matcher</h2>
+      <div id="spelarens-matcher"></div>
+    </section>
+
+<!-- Turneringarna visas på samma sätt som matcherna. -->
+    <section id="turneringar">
+      <h2>Turneringar</h2>
+      <div id="spelarens-turneringar"></div>
+    </section>
+
+    <!-- Två exempelkort för att testa evenemangens layout. -->
+    <section id="evenemang">
+      <h2>Evenemang</h2>
+
+      <div class="evenemangslista">
+        <article class="kort evenemangskort">
+          <h3>Familjedag på sportplanen</h3>
+          <p>Typ: Familjedag</p>
+          <p>15 maj 2027 kl. 12.00</p>
+
+          <p class="evenemangsbeskrivning">
+            Spelare och familjer träffas för bollspel och gemensam picknick.
+          </p>
+
+          <p class="evenemangsstatus">Anmäld</p>
+        </article>
+
+        <article class="kort evenemangskort">
+          <h3>Sommaravslutning</h3>
+          <p>Typ: Lagfest</p>
+          <p>5 juni 2027 kl. 15.00</p>
+
+          <p class="evenemangsbeskrivning">
+            P10 avslutar vårsäsongen tillsammans i klubbhuset.
+          </p>
+
+          <p class="evenemangsstatus">Ej anmäld</p>
+        </article>
+      </div>
+    </section>
+
   </main>
 
   <div id="footer"></div>
