@@ -1,0 +1,32 @@
+# Fallback: anything not matched below
+*                         @pcrjolo
+
+# Spelare: Nina develops, Daniel reviews
+/spelare.html             @ninaronn @MrDaniel47
+/css/spelare.css          @ninaronn @MrDaniel47
+/js/spelare.js            @ninaronn @MrDaniel47
+
+# Vårdnadshavare: Daniel develops, Nina reviews
+/vardnadshavare.html      @MrDaniel47 @ninaronn
+/css/vardnadshavare.css   @MrDaniel47 @ninaronn
+/js/vardnadshavare.js     @MrDaniel47 @ninaronn
+
+# Lagledare: Roland develops, Jolanda reviews
+/laget.html               @RolandSaar @pcrjolo
+/css/laget.css            @RolandSaar @pcrjolo
+/js/laget.js              @RolandSaar @pcrjolo
+
+# Shared data files: Jolanda develops, Daniel reviews
+/components/              @pcrjolo @MrDaniel47
+/data/                    @pcrjolo @MrDaniel47
+/css/style.css            @pcrjolo @MrDaniel47
+/css/admin.css            @pcrjolo @MrDaniel47
+/js/admin.js              @pcrjolo @MrDaniel47
+/js/data.js               @pcrjolo @MrDaniel47
+/js/include.js            @pcrjolo @MrDaniel47
+/js/index.js              @pcrjolo @MrDaniel47
+/js/roller.js             @pcrjolo @MrDaniel47
+/js/state.js              @pcrjolo @MrDaniel47
+
+# The CODEOWNERS file itself: two owners, so you can't get stuck
+/.github/CODEOWNERS       @pcrjolo @MrDaniel47
