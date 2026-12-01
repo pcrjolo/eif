@@ -4,52 +4,51 @@ async function start() {
   if (!inloggning) return;
 
   const main = document.querySelector("main");
+  if (!main) return;
 
   try {
     await initState();
 
-    // Hämta medlemsregistret och skapa en lista med alla vårdnadshavare.
     const register = await hamtaData("medlemmar");
     const medlemmar = register.medlemmar;
 
-    const vardnadshavare = [
+    // Cada tutor solo puede acceder a los niños asociados
+    // con la identidad elegida al iniciar sesión.
+    const allaVardnadshavare = [
       ...new Set(
         medlemmar
           .map(m => m.vardnadshavare)
-          .filter(namn => typeof namn === "string" && namn.trim() !== "")
+          .filter(namn =>
+            typeof namn === "string" && namn.trim() !== ""
+          )
       )
     ].sort((a, b) => a.localeCompare(b, "sv"));
 
-    // Sidans rubrik och beskrivning.
-    const intro = document.createElement("p");
-    intro.textContent =
-      "Välj en vårdnadshavare för att se barn, lag och träningar.";
-    main.append(intro);
+    const inloggadVardnadshavare =
+      allaVardnadshavare.includes(inloggning.identitet)
+        ? inloggning.identitet
+        : null;
 
-    // Välj vårdnadshavare.
-    const vardnadshavareLabel = document.createElement("label");
-    vardnadshavareLabel.htmlFor = "valj-vardnadshavare";
-    vardnadshavareLabel.textContent = "Välj vårdnadshavare:";
-    main.append(vardnadshavareLabel);
-
-    const vardnadshavareValjare = document.createElement("select");
-    vardnadshavareValjare.id = "valj-vardnadshavare";
-
-    vardnadshavare.forEach(namn => {
-      const alternativ = document.createElement("option");
-      alternativ.value = namn;
-      alternativ.textContent = namn;
-      vardnadshavareValjare.append(alternativ);
-    });
-
-    // Visa den inloggade demopersonen om namnet finns i registret.
-    if (vardnadshavare.includes(inloggning.identitet)) {
-      vardnadshavareValjare.value = inloggning.identitet;
+    if (!inloggadVardnadshavare) {
+      const fel = document.createElement("p");
+      fel.className = "meddelande";
+      fel.textContent =
+        "Ingen giltig vårdnadshavare har valts. Gå tillbaka till startsidan och välj ditt namn.";
+      main.append(fel);
+      return;
     }
 
-    main.append(vardnadshavareValjare);
+    const intro = document.createElement("p");
+    intro.textContent =
+      "Välkommen, " + inloggadVardnadshavare +
+      "! Här kan du se dina barn, deras lag, träningar och evenemang.";
+    main.append(intro);
 
-    // Information och statusmeddelanden.
+    const vardnadshavareLabel = document.createElement("p");
+    vardnadshavareLabel.textContent =
+      "Vårdnadshavare: " + inloggadVardnadshavare;
+    main.append(vardnadshavareLabel);
+
     const info = document.createElement("p");
     info.id = "vardnadshavare-info";
     main.append(info);
@@ -73,22 +72,149 @@ async function start() {
     status.setAttribute("aria-live", "polite");
     main.append(status);
 
+    // Knappar för att växla mellan träningar och evenemang.
+    const flikar = document.createElement("div");
+    flikar.className = "vardnadshavare-flikar";
+
+    const traningarKnapp = document.createElement("button");
+    traningarKnapp.type = "button";
+    traningarKnapp.textContent = "Träningar";
+    traningarKnapp.setAttribute("aria-pressed", "true");
+
+    const evenemangKnapp = document.createElement("button");
+    evenemangKnapp.type = "button";
+    evenemangKnapp.textContent = "Evenemang";
+    evenemangKnapp.setAttribute("aria-pressed", "false");
+
+    flikar.append(traningarKnapp, evenemangKnapp);
+    main.append(flikar);
+
     const aktivitetsLista = document.createElement("section");
     aktivitetsLista.id = "barnets-aktiviteter";
     main.append(aktivitetsLista);
 
-    // Hämta barn för den valda vårdnadshavaren.
+    const evenemangsLista = document.createElement("section");
+    evenemangsLista.id = "barnets-evenemang";
+    evenemangsLista.hidden = true;
+    main.append(evenemangsLista);
+
+    // Visar endast den valda fliken.
+    function visaFlik(valdFlik) {
+      const visaTraningar = valdFlik === "traningar";
+
+      aktivitetsLista.hidden = !visaTraningar;
+      evenemangsLista.hidden = visaTraningar;
+
+      traningarKnapp.setAttribute(
+        "aria-pressed",
+        String(visaTraningar)
+      );
+
+      evenemangKnapp.setAttribute(
+        "aria-pressed",
+        String(!visaTraningar)
+      );
+    }
+
+    traningarKnapp.addEventListener("click", () => {
+      visaFlik("traningar");
+    });
+
+    evenemangKnapp.addEventListener("click", () => {
+      visaFlik("evenemang");
+    });
+
+    // Anmälningar till evenemang sparas separat från träningarna.
+    const EVENEMANGSNYCKEL = "eif_evenemang_anmalningar_v1";
+
+    function hamtaEvenemangsanmalningar() {
+      try {
+        const sparat = localStorage.getItem(EVENEMANGSNYCKEL);
+        return sparat ? JSON.parse(sparat) : [];
+      } catch (fel) {
+        console.error(
+          "Kunde inte läsa evenemangsanmälningar:",
+          fel
+        );
+        return [];
+      }
+    }
+
+    function sparaEvenemangsanmalningar(anmalningar) {
+      localStorage.setItem(
+        EVENEMANGSNYCKEL,
+        JSON.stringify(anmalningar)
+      );
+    }
+
+    function arBarnAnmalt(evenemangId, medlemsnummer) {
+      return hamtaEvenemangsanmalningar().some(rad =>
+        rad.evenemangId === evenemangId &&
+        rad.medlemsnummer === medlemsnummer
+      );
+    }
+
+    function hamtaEvenemangsanmalda(evenemangId) {
+      return hamtaEvenemangsanmalningar().filter(rad =>
+        rad.evenemangId === evenemangId
+      );
+    }
+
+    // Kontrollerar om barnet uppfyller evenemangets villkor.
+    function kontrolleraVillkor(evenemang, valtBarn) {
+      const medlem = medlemmar.find(m =>
+        m.medlemsnummer === valtBarn.medlemsnummer
+      );
+
+      const lag = String(valtBarn.lag || "");
+      const kategori = String(evenemang.kategori || "");
+
+      if (
+        evenemang.min_alder !== null &&
+        evenemang.min_alder !== undefined
+      ) {
+        if (!medlem || !medlem.fodelsear) {
+          return "Barnets ålder kunde inte kontrolleras.";
+        }
+
+        const evenemangsAr = Number(evenemang.datum.slice(0, 4));
+        const alder = evenemangsAr - Number(medlem.fodelsear);
+
+        if (alder < evenemang.min_alder) {
+          return "Barnet uppfyller inte evenemangets åldersgräns.";
+        }
+      }
+
+      if (kategori === "P9" && !/\bP9\b/i.test(lag)) {
+        return "Evenemanget är endast för P9.";
+      }
+
+      if (kategori === "P12" && !/\bP12\b/i.test(lag)) {
+        return "Evenemanget är endast för P12.";
+      }
+
+      if (
+        kategori === "Juniorfotboll" &&
+        !(/\bP\d+\b/i.test(lag) || /junior/i.test(lag))
+      ) {
+        return "Evenemanget är endast för juniorfotboll.";
+      }
+
+      return "";
+    }
+
     function uppdateraBarn() {
-      const valtNamn = vardnadshavareValjare.value;
-      const barn = hamtaBarn(valtNamn);
+      const barn = hamtaBarn(inloggadVardnadshavare);
 
       info.textContent =
-        valtNamn + " – " + barn.length +
-        (barn.length === 1 ? " barn" : " barn");
+        barn.length +
+        (barn.length === 1 ? " barn kopplat till dig." :
+          " barn kopplade till dig.");
 
       barnValjare.replaceChildren();
       barnInfo.replaceChildren();
       aktivitetsLista.replaceChildren();
+      evenemangsLista.replaceChildren();
       status.textContent = "";
 
       if (barn.length === 0) {
@@ -117,18 +243,19 @@ async function start() {
       visaBarn();
     }
 
-    // Visa information om det valda barnet.
     function visaBarn() {
       const medlemsnummer = barnValjare.value;
-      const valtNamn = vardnadshavareValjare.value;
-      const barn = hamtaBarn(valtNamn);
 
-      const valtBarn = barn.find(
-        b => b.medlemsnummer === medlemsnummer
+      // Hämtar endast barn som tillhör den inloggade vårdnadshavaren.
+      const barn = hamtaBarn(inloggadVardnadshavare);
+
+      const valtBarn = barn.find(b =>
+        b.medlemsnummer === medlemsnummer
       );
 
       barnInfo.replaceChildren();
       aktivitetsLista.replaceChildren();
+      evenemangsLista.replaceChildren();
       status.textContent = "";
 
       if (!valtBarn) return;
@@ -153,9 +280,10 @@ async function start() {
       barnInfo.append(avgift);
 
       visaAktiviteter(valtBarn);
+      visaEvenemang(valtBarn);
     }
 
-    // Visa träningar och hantera anmälningar.
+    // Träningar och anmälningar till träningar.
     function visaAktiviteter(valtBarn) {
       aktivitetsLista.replaceChildren();
 
@@ -193,18 +321,14 @@ async function start() {
 
         const deltagare = document.createElement("p");
         deltagare.textContent =
-          "Anmälda: " + a.anmalda +
-          " / " + a.max_deltagare;
+          "Anmälda: " + a.anmalda + " / " + a.max_deltagare;
         kort.append(deltagare);
 
         const lediga = document.createElement("p");
         lediga.textContent = "Lediga platser: " + a.lediga;
         kort.append(lediga);
 
-        const anmald = arAnmald(
-          a.id,
-          valtBarn.medlemsnummer
-        );
+        const anmald = arAnmald(a.id, valtBarn.medlemsnummer);
 
         const anmalningsstatus = document.createElement("p");
         anmalningsstatus.textContent = anmald
@@ -214,13 +338,10 @@ async function start() {
 
         const knapp = document.createElement("button");
         knapp.type = "button";
-
-        if (anmald) {
-          knapp.textContent = "Ta bort anmälan";
-        } else {
-          knapp.textContent = "Anmäl barnet";
-          knapp.disabled = a.lediga <= 0;
-        }
+        knapp.textContent = anmald
+          ? "Ta bort anmälan"
+          : "Anmäl barnet";
+        knapp.disabled = !anmald && a.lediga <= 0;
 
         knapp.addEventListener("click", () => {
           const resultat = anmald
@@ -237,7 +358,6 @@ async function start() {
               resultat.orsak + ".";
           }
 
-          // Uppdatera platser och anmälningsstatus efter ändringen.
           visaBarn();
         });
 
@@ -246,11 +366,154 @@ async function start() {
       });
     }
 
-    // Händelser för båda väljarna.
-    vardnadshavareValjare.addEventListener("change", uppdateraBarn);
+    // Evenemang, villkor och registreringar.
+    function visaEvenemang(valtBarn) {
+      evenemangsLista.replaceChildren();
+
+      const rubrik = document.createElement("h2");
+      rubrik.textContent = "Evenemang och turneringar";
+      evenemangsLista.append(rubrik);
+
+      if (
+        typeof EIF_EVENEMANG === "undefined" ||
+        !Array.isArray(EIF_EVENEMANG)
+      ) {
+        const fel = document.createElement("p");
+        fel.textContent = "Evenemangen kunde inte laddas.";
+        evenemangsLista.append(fel);
+        return;
+      }
+
+      EIF_EVENEMANG.forEach(evenemang => {
+        const kort = document.createElement("article");
+        kort.className = "aktivitet-kort";
+
+        const namn = document.createElement("h3");
+        namn.textContent = evenemang.namn;
+        kort.append(namn);
+
+        const typ = document.createElement("p");
+        typ.textContent = "Typ: " + evenemang.typ;
+        kort.append(typ);
+
+        const kategori = document.createElement("p");
+        kategori.textContent = "Kategori: " + evenemang.kategori;
+        kort.append(kategori);
+
+        const datum = document.createElement("p");
+        datum.textContent =
+          evenemang.datum + " kl. " + evenemang.tid;
+        kort.append(datum);
+
+        const plats = document.createElement("p");
+        plats.textContent = "Plats: " + evenemang.plats;
+        kort.append(plats);
+
+        const villkor = document.createElement("p");
+        villkor.textContent = "Villkor: " + evenemang.villkor;
+        kort.append(villkor);
+
+        const anmalda = hamtaEvenemangsanmalda(evenemang.id);
+        const redanAnmald = arBarnAnmalt(
+          evenemang.id,
+          valtBarn.medlemsnummer
+        );
+
+        const deltagare = document.createElement("p");
+        deltagare.textContent =
+          "Anmälda: " + anmalda.length +
+          " / " + evenemang.max_deltagare;
+        kort.append(deltagare);
+
+        const villkorsFel = kontrolleraVillkor(evenemang, valtBarn);
+
+        const knapp = document.createElement("button");
+        knapp.type = "button";
+        knapp.textContent = redanAnmald
+          ? "Ta bort anmälan"
+          : "Anmäl barnet";
+
+        knapp.disabled =
+          !redanAnmald &&
+          (Boolean(villkorsFel) ||
+           anmalda.length >= evenemang.max_deltagare);
+
+        const meddelande = document.createElement("p");
+
+        if (redanAnmald) {
+          meddelande.textContent = "Status: Barnet är anmält.";
+        } else if (villkorsFel) {
+          meddelande.textContent = villkorsFel;
+        } else if (anmalda.length >= evenemang.max_deltagare) {
+          meddelande.textContent = "Evenemanget är fullbokat.";
+        } else {
+          meddelande.textContent = "Status: Barnet är inte anmält.";
+        }
+
+        kort.append(meddelande);
+
+        knapp.addEventListener("click", () => {
+          let aktuellaAnmalningar = hamtaEvenemangsanmalningar();
+
+          if (redanAnmald) {
+            aktuellaAnmalningar = aktuellaAnmalningar.filter(rad =>
+              !(
+                rad.evenemangId === evenemang.id &&
+                rad.medlemsnummer === valtBarn.medlemsnummer
+              )
+            );
+
+            sparaEvenemangsanmalningar(aktuellaAnmalningar);
+            status.textContent =
+              "Barnets evenemangsanmälan har tagits bort.";
+          } else {
+            const antalAnmalda = aktuellaAnmalningar.filter(rad =>
+              rad.evenemangId === evenemang.id
+            ).length;
+
+            const fel = kontrolleraVillkor(evenemang, valtBarn);
+
+            if (fel) {
+              status.textContent = fel;
+              return;
+            }
+
+            if (antalAnmalda >= evenemang.max_deltagare) {
+              status.textContent = "Evenemanget är fullbokat.";
+              visaBarn();
+              return;
+            }
+
+            const finnsRedan = aktuellaAnmalningar.some(rad =>
+              rad.evenemangId === evenemang.id &&
+              rad.medlemsnummer === valtBarn.medlemsnummer
+            );
+
+            if (!finnsRedan) {
+              aktuellaAnmalningar.push({
+                evenemangId: evenemang.id,
+                medlemsnummer: valtBarn.medlemsnummer
+              });
+
+              sparaEvenemangsanmalningar(aktuellaAnmalningar);
+            }
+
+            status.textContent =
+              "Barnet har anmälts till evenemanget.";
+          }
+
+          visaBarn();
+        });
+
+        kort.append(knapp);
+        evenemangsLista.append(kort);
+      });
+    }
+
     barnValjare.addEventListener("change", visaBarn);
 
-    // Visa den första vårdnadshavarens barn.
+    // Visa träningar som standard när sidan öppnas.
+    visaFlik("traningar");
     uppdateraBarn();
 
   } catch (fel) {
