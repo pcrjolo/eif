@@ -1,8 +1,10 @@
-// Person 1 - Jolanda
-// Rollval på index.html: rollkort (steg 1) och "vem är du?" (steg 2).
+
+ // Person 1 - Jolanda
+ // Rollval och val av vårdnadshavare på startsidan.
 
 const rollVal = document.getElementById("roll-val");
-const identitetSteg = document.getElementById("identitet-steg");
+
+let identitetSteg = document.getElementById("identitet-steg");
 
 /* ---------- Rollkort ---------- */
 
@@ -17,10 +19,11 @@ function skapaRollkort() {
     rubrik.textContent = roll.namn;
 
     const text = document.createElement("span");
-    text.textContent = roll.beskrivning;
+    text.textContent = roll.beskrivning || "";
 
     knapp.append(rubrik, text);
     knapp.addEventListener("click", () => valjRoll(nyckel));
+
     rollVal.append(knapp);
   });
 }
@@ -33,10 +36,95 @@ function markeraValdRoll(nyckel) {
   });
 }
 
-function valjRoll(nyckel) {
+/* ---------- Val av roll ---------- */
+
+async function valjRoll(nyckel) {
   markeraValdRoll(nyckel);
+
+  if (nyckel === "vardnadshavare") {
+    await visaVardnadshavareValjare();
+    return;
+  }
+
   loggaIn(nyckel, ROLLER[nyckel].demoIdentitet);
 }
+
+/* ---------- Val av vårdnadshavare ---------- */
+
+async function visaVardnadshavareValjare() {
+  if (!identitetSteg) {
+    identitetSteg = document.createElement("section");
+    identitetSteg.id = "identitet-steg";
+    rollVal.parentElement.append(identitetSteg);
+  }
+
+  identitetSteg.replaceChildren();
+
+  const rubrik = document.createElement("h2");
+  rubrik.textContent = "Välj ditt namn";
+  identitetSteg.append(rubrik);
+
+  const instruktion = document.createElement("p");
+  instruktion.textContent =
+    "Välj ditt namn i listan för att se dina barn.";
+  identitetSteg.append(instruktion);
+
+  const valjare = document.createElement("select");
+  valjare.id = "valj-vardnadshavare";
+
+  const forstaAlternativ = document.createElement("option");
+  forstaAlternativ.value = "";
+  forstaAlternativ.textContent = "Välj vårdnadshavare";
+  valjare.append(forstaAlternativ);
+
+  const loggaInKnapp = document.createElement("button");
+  loggaInKnapp.type = "button";
+  loggaInKnapp.textContent = "Fortsätt";
+  loggaInKnapp.disabled = true;
+
+  try {
+    const register = await hamtaData("medlemmar");
+    const medlemmar = register.medlemmar || [];
+
+    const namn = [
+      ...new Set(
+        medlemmar
+          .map(m => m.vardnadshavare)
+          .filter(n =>
+            typeof n === "string" && n.trim() !== ""
+          )
+      )
+    ].sort((a, b) => a.localeCompare(b, "sv"));
+
+    namn.forEach(n => {
+      const alternativ = document.createElement("option");
+      alternativ.value = n;
+      alternativ.textContent = n;
+      valjare.append(alternativ);
+    });
+
+    valjare.addEventListener("change", () => {
+      loggaInKnapp.disabled = !valjare.value;
+    });
+
+    loggaInKnapp.addEventListener("click", () => {
+      if (!valjare.value) return;
+      loggaIn("vardnadshavare", valjare.value);
+    });
+
+    identitetSteg.append(valjare, loggaInKnapp);
+
+  } catch (fel) {
+    console.error("Kunde inte läsa vårdnadshavarna:", fel);
+
+    const felmeddelande = document.createElement("p");
+    felmeddelande.textContent =
+      "Kunde inte ladda vårdnadshavarna. Försök igen.";
+    identitetSteg.append(felmeddelande);
+  }
+}
+
+/* ---------- Inloggning ---------- */
 
 function loggaIn(nyckel, identitet) {
   sparaInloggning(nyckel, identitet);
