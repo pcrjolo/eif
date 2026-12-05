@@ -15,6 +15,54 @@
   <main>
     <h1>Lagledarvy och Tränarvy</h1>
     <!-- Person 3 - Roland bygger innehållet här -->
+    <div id="laget-app" hidden>
+      <nav class="laget-nav" aria-label="Lagets meny">
+        <button type="button" data-view="oversikt">Översikt</button>
+        <button type="button" data-view="traningar">Träningar</button>
+        <button type="button" data-view="anmalningar">Anmälningar</button>
+        <button type="button" data-view="betalningar" hidden>Betalningar</button>
+      </nav>
+      <section id="laget-oversikt" class="laget-panel">
+        <h2>Översikt</h2>
+        <div class="laget-stats">
+          <article>Träningar totalt<strong id="laget-total"></strong></article>
+          <article>Kommande träningar<strong id="laget-upcoming"></strong></article>
+          <article>Nästa träning<strong id="laget-next"></strong></article>
+          <article>Anmälda till nästa träning<strong id="laget-next-count"></strong></article>
+        </div>
+      </section>
+      <section id="laget-traningar" class="laget-panel" hidden>
+        <h2>Träningar</h2>
+        <label for="laget-period">Visa</label>
+        <select id="laget-period">
+          <option value="upcoming">Kommande</option>
+          <option value="past">Tidigare</option>
+          <option value="all">Alla</option>
+        </select>
+        <div id="laget-calendar"></div>
+      </section>
+      <section id="laget-anmalningar" class="laget-panel" hidden>
+        <h2>Anmälningar</h2>
+        <label for="laget-activity">Välj träning</label>
+        <select id="laget-activity"></select>
+        <p id="laget-capacity"></p>
+        <form id="laget-register">
+          <label for="laget-member">Medlemsnummer</label>
+          <input id="laget-member" placeholder="EIF-1030" required>
+          <button type="submit">Anmäl spelare</button>
+        </form>
+        <label for="laget-search">Sök bland anmälda</label>
+        <input id="laget-search" type="search" placeholder="Namn eller medlemsnummer">
+        <ul id="laget-participants" class="laget-list"></ul>
+      </section>
+      <section id="laget-betalningar" class="laget-panel" hidden>
+        <h2>Betalningar</h2>
+        <p>Betalstatus för vald tränings anmälda spelare (inte hela lagets årsavgifter).</p>
+        <p id="laget-payment-summary"></p>
+        <ul id="laget-payment-list" class="laget-list"></ul>
+      </section>
+      <p id="laget-status" role="status" aria-live="polite"></p>
+    </div>
   </main>
 
   <div id="footer"></div>
