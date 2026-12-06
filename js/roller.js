@@ -19,7 +19,7 @@ const ROLLER = {
   lagledare: {
     namn: "Lagledare",
     identitet: "lag",
-    demoIdentitet: "EIF Fotboll - P10",
+    demoIdentitet: "EIF Fotboll - Herrlaget",
     startsida: "laget.html"
   },
   tranare: {

@@ -1,6 +1,3 @@
-<!-- ägs av Jolanda
-platshållare: "Kommer snart"
-grunden färdigt här så att ni andra inte behöver gissa skriptordningen eller platshållarna -->
 <!DOCTYPE html>
 <html lang="sv">
 <head>
@@ -15,7 +12,140 @@ grunden färdigt här så att ni andra inte behöver gissa skriptordningen eller
 
   <main> <!-- Person 1 - Jolanda bygger innehållet här -->
     <h1>Administratörvy</h1>
-    <p class="meddelande">Kommer snart.</p>
+    <div id="admin-app" hidden>
+      <nav class="admin-nav" aria-label="Adminmeny">
+        <button type="button" class="knapp knapp-sekundar" data-admin-vy="evenemang" aria-pressed="true">Evenemang</button>
+        <button type="button" class="knapp knapp-sekundar" data-admin-vy="betalningar" aria-pressed="false">Betalningar</button>
+        <button type="button" class="knapp knapp-sekundar" data-admin-vy="medlemmar" aria-pressed="false">Medlemmar</button>
+        <button type="button" class="knapp knapp-sekundar" data-admin-vy="lag" aria-pressed="false">Lag</button>
+      </nav>
+
+      <!-- ---------- Vy: Evenemang ---------- -->
+      <div id="admin-vy-evenemang" class="admin-vy">
+        <section aria-labelledby="admin-evenemang-rubrik">
+          <h2 id="admin-evenemang-rubrik">Evenemang</h2>
+
+          <button type="button" id="admin-lagg-till" class="knapp" aria-expanded="false" aria-controls="admin-formular">
+            Lägg till evenemang
+          </button>
+
+          <form id="admin-formular" class="admin-formular" hidden novalidate>
+            <h3 id="admin-formular-rubrik" class="admin-falt-bred">Nytt evenemang</h3>
+
+            <div class="admin-falt">
+              <label for="admin-namn">Namn</label>
+              <input id="admin-namn" list="admin-namn-lista" required autocomplete="off">
+              <datalist id="admin-namn-lista"></datalist>
+            </div>
+
+            <div class="admin-falt">
+              <label for="admin-typ">Typ</label>
+              <select id="admin-typ" required></select>
+            </div>
+
+            <div class="admin-falt" id="admin-ny-typ-falt" hidden>
+              <label for="admin-ny-typ">Ny typ</label>
+              <input id="admin-ny-typ" required autocomplete="off">
+            </div>
+
+            <div class="admin-falt">
+              <label for="admin-dragare">Dragare</label>
+              <input id="admin-dragare" list="admin-dragare-lista" autocomplete="off">
+              <datalist id="admin-dragare-lista"></datalist>
+            </div>
+
+            <div class="admin-falt">
+              <label for="admin-datum">Datum</label>
+              <input id="admin-datum" type="date" required>
+            </div>
+
+            <div class="admin-falt">
+              <label for="admin-tid">Tid</label>
+              <input id="admin-tid" type="time">
+            </div>
+
+            <div class="admin-falt">
+              <label for="admin-plats">Plats</label>
+              <input id="admin-plats" list="admin-plats-lista" required autocomplete="off">
+              <datalist id="admin-plats-lista"></datalist>
+            </div>
+
+            <div class="admin-falt admin-falt-bred">
+              <label for="admin-beskrivning">Beskrivning</label>
+              <textarea id="admin-beskrivning" rows="3"></textarea>
+            </div>
+
+            <p id="admin-formular-fel" class="admin-fel admin-falt-bred" role="alert"></p>
+
+            <div class="admin-formular-knappar">
+              <button type="submit" id="admin-spara" class="knapp">Spara evenemang</button>
+              <button type="button" id="admin-avbryt" class="knapp knapp-sekundar">Avbryt</button>
+            </div>
+          </form>
+
+          <div id="admin-evenemang-lista" class="admin-lista"></div>
+        </section>
+
+        <section aria-labelledby="admin-anmalningar-rubrik">
+          <h2 id="admin-anmalningar-rubrik">Anmälningar</h2>
+
+          <div class="admin-filter">
+            <div class="admin-falt">
+              <label for="admin-filter-typ">Evenemangstyp</label>
+              <select id="admin-filter-typ"></select>
+            </div>
+            <div class="admin-falt">
+              <label for="admin-filter-betalning">Betalningsstatus</label>
+              <select id="admin-filter-betalning">
+                <option value="">Alla</option>
+                <option value="obetald">Ej betald</option>
+                <option value="betald">Betald</option>
+              </select>
+            </div>
+          </div>
+
+          <p id="admin-antal"></p>
+          <div id="admin-deltagare" class="admin-lista admin-deltagarlista"></div>
+        </section>
+      </div>
+
+      <!-- ---------- Vy: Betalningar (träningar via state.js) ---------- -->
+      <section id="admin-vy-betalningar" class="admin-vy" aria-labelledby="admin-betalningar-rubrik" hidden>
+        <h2 id="admin-betalningar-rubrik">Betalningar</h2>
+
+        <div class="admin-filter">
+          <div class="admin-falt">
+            <label for="admin-betal-kategori">Visa</label>
+            <select id="admin-betal-kategori"></select>
+          </div>
+          <div class="admin-falt" id="admin-betal-lag-falt">
+            <label for="admin-betal-lag">Lag</label>
+            <select id="admin-betal-lag"></select>
+          </div>
+          <div class="admin-falt">
+            <label for="admin-betal-aktivitet" id="admin-betal-aktivitet-etikett">Träning</label>
+            <select id="admin-betal-aktivitet"></select>
+          </div>
+        </div>
+
+        <p id="admin-betal-sammanfattning"></p>
+        <div id="admin-betal-lista" class="admin-lista admin-deltagarlista"></div>
+      </section>
+
+      <!-- ---------- Vy: Medlemmar ---------- -->
+      <section id="admin-vy-medlemmar" class="admin-vy" aria-labelledby="admin-medlemmar-rubrik" hidden>
+        <h2 id="admin-medlemmar-rubrik">Medlemmar</h2>
+        <p class="meddelande">Kommer snart.</p>
+      </section>
+
+      <!-- ---------- Vy: Lag ---------- -->
+      <section id="admin-vy-lag" class="admin-vy" aria-labelledby="admin-lag-rubrik" hidden>
+        <h2 id="admin-lag-rubrik">Lag</h2>
+        <p class="meddelande">Kommer snart.</p>
+      </section>
+
+      <p id="admin-status" class="admin-status" role="status" aria-live="polite"></p>
+    </div>
   </main>
 
   <div id="footer"></div>
@@ -24,6 +154,7 @@ grunden färdigt här så att ni andra inte behöver gissa skriptordningen eller
   <script src="js/roller.js"></script>
   <script src="js/state.js"></script>
   <script src="js/include.js"></script>
+  <script src="js/evenemang.js"></script>
   <script src="js/admin.js"></script>
 </body>
 </html>
