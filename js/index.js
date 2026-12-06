@@ -38,16 +38,18 @@ function markeraValdRoll(nyckel) {
 
 /* ---------- Val av roll ---------- */
 
+
 async function valjRoll(nyckel) {
   markeraValdRoll(nyckel);
 
   if (nyckel === "vardnadshavare") {
-    await visaVardnadshavareValjare();
+    loggaIn("vardnadshavare", "Heidi Stenroos");
     return;
   }
 
   loggaIn(nyckel, ROLLER[nyckel].demoIdentitet);
 }
+
 
 /* ---------- Val av vårdnadshavare ---------- */
 

@@ -1,3 +1,131 @@
+main {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 24px 20px 40px;
+}
+
+main h1 {
+  margin-bottom: 24px;
+}
+
+/* Välj barn */
+#valj-barn {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  margin: 10px 0 24px;
+  padding: 12px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background-color: #ffffff;
+  color: #1e293b;
+  font: inherit;
+}
+
+/* Flikar: Träningar och Evenemang */
+.vardnadshavare-flikar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 24px 0;
+}
+
+main button {
+  padding: 11px 18px;
+  border: 1px solid #1d4ed8;
+  border-radius: 9px;
+  background-color: #1d4ed8;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+/* Hover: när muspekaren är över knappen */
+main button:hover:not(:disabled) {
+  background-color: #1e40af;
+  border-color: #1e40af;
+  box-shadow: 0 3px 8px rgb(15 23 42 / 15%);
+  transform: translateY(-1px);
+}
+
+/* Tangentbordsfokus */
+main button:focus-visible,
+#valj-barn:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 3px;
+}
+
+/* Vald flik */
+.vardnadshavare-flikar button[aria-pressed="true"] {
+  background-color: #17365d;
+  border-color: #17365d;
+}
+
+/* Inaktiva knappar */
+main button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+/* Aktivitets- och evenemangskort */
+.aktivitet-kort {
+  margin: 18px 0;
+  padding: 22px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background-color: #ffffff;
+  box-shadow: 0 4px 14px rgb(15 23 42 / 6%);
+}
+
+.aktivitet-kort h3 {
+  margin-top: 0;
+  color: #17365d;
+}
+
+.aktivitet-kort p {
+  line-height: 1.6;
+}
+
+/* Mobilanpassning */
+@media (max-width: 600px) {
+  main {
+    padding: 18px 14px 30px;
+  }
+
+  .vardnadshavare-flikar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .vardnadshavare-flikar button {
+    width: 100%;
+    padding: 12px 8px;
+  }
+
+  .aktivitet-kort {
+    padding: 16px;
+  }
+
+  main button {
+    min-height: 44px;
+  }
+}
+.vardnadshavare-flikar button {
+  background-color: #17365d !important;
+  color: white !important;
+  border: 2px solid #d4a84b !important;
+  border-radius: 12px !important;
+  padding: 14px 24px !important;
+  font-weight: bold !important;
+}
 /* ägs av Daniel */
 /* ==========================================================================
    style.css – gemensam grund-CSS (ägs av Person 1 - Jolanda)
@@ -9,3 +137,20 @@
    css/laget.css – ägs av Person 3 Roland
    css/admin.css – ägs av Person 1 Jolanda
    ========================================================================== */
+   
+/* ägs av Daniel */
+/* Vårdnadshavare – egna stilar */
+
+/* Grundlayout */
+/* ägs av Daniel */
+/* ==========================================================================
+   style.css – gemensam grund-CSS (ägs av Person 1 - Jolanda)
+   Vyerna har egna filer (spelare.css, laget.css, ...) som länkas in efter
+   style.css i respektive .html fil.
+
+   css/spelare.css – ägs av Person 2 Nina
+   css/vardnadshavare.css – ägs av Person 4 Daniel
+   css/laget.css – ägs av Person 3 Roland
+   css/admin.css – ägs av Person 1 Jolanda
+   ========================================================================== */
+   

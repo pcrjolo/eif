@@ -1,4 +1,3 @@
-
 async function start() {
   const inloggning = kravRoll(["vardnadshavare"]);
   if (!inloggning) return;
@@ -10,10 +9,9 @@ async function start() {
     await initState();
 
     const register = await hamtaData("medlemmar");
-    const medlemmar = register.medlemmar;
+    const medlemmar = register.medlemmar || [];
 
-    // Cada tutor solo puede acceder a los niños asociados
-    // con la identidad elegida al iniciar sesión.
+    // Hämta alla vårdnadshavare från JSON-filen.
     const allaVardnadshavare = [
       ...new Set(
         medlemmar
@@ -24,35 +22,58 @@ async function start() {
       )
     ].sort((a, b) => a.localeCompare(b, "sv"));
 
-    const inloggadVardnadshavare =
-      allaVardnadshavare.includes(inloggning.identitet)
-        ? inloggning.identitet
-        : null;
-
-    if (!inloggadVardnadshavare) {
+    if (allaVardnadshavare.length === 0) {
       const fel = document.createElement("p");
       fel.className = "meddelande";
-      fel.textContent =
-        "Ingen giltig vårdnadshavare har valts. Gå tillbaka till startsidan och välj ditt namn.";
+      fel.textContent = "Inga vårdnadshavare hittades i medlemsregistret.";
       main.append(fel);
       return;
     }
 
-    const intro = document.createElement("p");
-    intro.textContent =
-      "Välkommen, " + inloggadVardnadshavare +
-      "! Här kan du se dina barn, deras lag, träningar och evenemang.";
+    // Använd den inloggade vårdnadshavaren om den finns.
+    // Annars väljs den första i listan.
+    let inloggadVardnadshavare =
+      allaVardnadshavare.includes(inloggning.identitet)
+        ? inloggning.identitet
+        : allaVardnadshavare[0];
+
+    // Rensa gammalt innehåll innan vyn skapas.
+    main.replaceChildren();
+
+    // Välkomsttext.
+    const intro = document.createElement("h1");
+    intro.textContent = "Välkommen!";
     main.append(intro);
 
-    const vardnadshavareLabel = document.createElement("p");
-    vardnadshavareLabel.textContent =
-      "Vårdnadshavare: " + inloggadVardnadshavare;
+    const beskrivning = document.createElement("p");
+    beskrivning.textContent =
+      "Här kan du se dina barn, deras lag, träningar och evenemang.";
+    main.append(beskrivning);
+
+    // Välj vårdnadshavare.
+    const vardnadshavareLabel = document.createElement("label");
+    vardnadshavareLabel.htmlFor = "valj-vardnadshavare";
+    vardnadshavareLabel.textContent = "Välj vårdnadshavare:";
     main.append(vardnadshavareLabel);
+
+    const vardnadshavareValjare = document.createElement("select");
+    vardnadshavareValjare.id = "valj-vardnadshavare";
+
+    allaVardnadshavare.forEach(namn => {
+      const alternativ = document.createElement("option");
+      alternativ.value = namn;
+      alternativ.textContent = namn;
+      vardnadshavareValjare.append(alternativ);
+    });
+
+    vardnadshavareValjare.value = inloggadVardnadshavare;
+    main.append(vardnadshavareValjare);
 
     const info = document.createElement("p");
     info.id = "vardnadshavare-info";
     main.append(info);
 
+    // Välj barn.
     const barnLabel = document.createElement("label");
     barnLabel.htmlFor = "valj-barn";
     barnLabel.textContent = "Välj barn:";
@@ -72,7 +93,7 @@ async function start() {
     status.setAttribute("aria-live", "polite");
     main.append(status);
 
-    // Knappar för att växla mellan träningar och evenemang.
+    // Flikar för träningar och evenemang.
     const flikar = document.createElement("div");
     flikar.className = "vardnadshavare-flikar";
 
@@ -98,7 +119,6 @@ async function start() {
     evenemangsLista.hidden = true;
     main.append(evenemangsLista);
 
-    // Visar endast den valda fliken.
     function visaFlik(valdFlik) {
       const visaTraningar = valdFlik === "traningar";
 
@@ -124,7 +144,7 @@ async function start() {
       visaFlik("evenemang");
     });
 
-    // Anmälningar till evenemang sparas separat från träningarna.
+    // Anmälningar till evenemang sparas i localStorage.
     const EVENEMANGSNYCKEL = "eif_evenemang_anmalningar_v1";
 
     function hamtaEvenemangsanmalningar() {
@@ -132,10 +152,7 @@ async function start() {
         const sparat = localStorage.getItem(EVENEMANGSNYCKEL);
         return sparat ? JSON.parse(sparat) : [];
       } catch (fel) {
-        console.error(
-          "Kunde inte läsa evenemangsanmälningar:",
-          fel
-        );
+        console.error("Kunde inte läsa evenemangsanmälningar:", fel);
         return [];
       }
     }
@@ -160,10 +177,9 @@ async function start() {
       );
     }
 
-    // Kontrollerar om barnet uppfyller evenemangets villkor.
     function kontrolleraVillkor(evenemang, valtBarn) {
       const medlem = medlemmar.find(m =>
-        m.medlemsnummer === valtBarn.medlemsnummer
+        String(m.medlemsnummer) === String(valtBarn.medlemsnummer)
       );
 
       const lag = String(valtBarn.lag || "");
@@ -177,7 +193,7 @@ async function start() {
           return "Barnets ålder kunde inte kontrolleras.";
         }
 
-        const evenemangsAr = Number(evenemang.datum.slice(0, 4));
+        const evenemangsAr = Number(String(evenemang.datum).slice(0, 4));
         const alder = evenemangsAr - Number(medlem.fodelsear);
 
         if (alder < evenemang.min_alder) {
@@ -203,13 +219,18 @@ async function start() {
       return "";
     }
 
+    // Hämta barn som tillhör den valda vårdnadshavaren.
+    function hamtaValdaBarn() {
+      return hamtaBarn(inloggadVardnadshavare);
+    }
+
     function uppdateraBarn() {
-      const barn = hamtaBarn(inloggadVardnadshavare);
+      const barn = hamtaValdaBarn();
 
       info.textContent =
-        barn.length +
-        (barn.length === 1 ? " barn kopplat till dig." :
-          " barn kopplade till dig.");
+        "Vårdnadshavare: " + inloggadVardnadshavare +
+        " — " + barn.length +
+        (barn.length === 1 ? " barn kopplat." : " barn kopplade.");
 
       barnValjare.replaceChildren();
       barnInfo.replaceChildren();
@@ -219,8 +240,8 @@ async function start() {
 
       if (barn.length === 0) {
         const alternativ = document.createElement("option");
-        alternativ.textContent = "Inga barn hittades";
         alternativ.value = "";
+        alternativ.textContent = "Inga barn hittades";
         barnValjare.append(alternativ);
         barnValjare.disabled = true;
 
@@ -243,14 +264,18 @@ async function start() {
       visaBarn();
     }
 
+    // Uppdatera vyn när en annan vårdnadshavare väljs.
+    vardnadshavareValjare.addEventListener("change", () => {
+      inloggadVardnadshavare = vardnadshavareValjare.value;
+      uppdateraBarn();
+    });
+
     function visaBarn() {
       const medlemsnummer = barnValjare.value;
-
-      // Hämtar endast barn som tillhör den inloggade vårdnadshavaren.
-      const barn = hamtaBarn(inloggadVardnadshavare);
+      const barn = hamtaValdaBarn();
 
       const valtBarn = barn.find(b =>
-        b.medlemsnummer === medlemsnummer
+        String(b.medlemsnummer) === String(medlemsnummer)
       );
 
       barnInfo.replaceChildren();
@@ -265,8 +290,7 @@ async function start() {
       barnInfo.append(rubrik);
 
       const nummer = document.createElement("p");
-      nummer.textContent =
-        "Medlemsnummer: " + valtBarn.medlemsnummer;
+      nummer.textContent = "Medlemsnummer: " + valtBarn.medlemsnummer;
       barnInfo.append(nummer);
 
       const lag = document.createElement("p");
@@ -283,7 +307,6 @@ async function start() {
       visaEvenemang(valtBarn);
     }
 
-    // Träningar och anmälningar till träningar.
     function visaAktiviteter(valtBarn) {
       aktivitetsLista.replaceChildren();
 
@@ -295,8 +318,7 @@ async function start() {
 
       if (aktiviteter.length === 0) {
         const tomt = document.createElement("p");
-        tomt.textContent =
-          "Inga träningar hittades för barnets lag.";
+        tomt.textContent = "Inga träningar hittades för barnets lag.";
         aktivitetsLista.append(tomt);
         return;
       }
@@ -338,9 +360,7 @@ async function start() {
 
         const knapp = document.createElement("button");
         knapp.type = "button";
-        knapp.textContent = anmald
-          ? "Ta bort anmälan"
-          : "Anmäl barnet";
+        knapp.textContent = anmald ? "Ta bort anmälan" : "Anmäl barnet";
         knapp.disabled = !anmald && a.lediga <= 0;
 
         knapp.addEventListener("click", () => {
@@ -366,7 +386,6 @@ async function start() {
       });
     }
 
-    // Evenemang, villkor och registreringar.
     function visaEvenemang(valtBarn) {
       evenemangsLista.replaceChildren();
 
@@ -389,28 +408,31 @@ async function start() {
         kort.className = "aktivitet-kort";
 
         const namn = document.createElement("h3");
-        namn.textContent = evenemang.namn;
+        namn.textContent = evenemang.namn || "Evenemang";
         kort.append(namn);
 
         const typ = document.createElement("p");
-        typ.textContent = "Typ: " + evenemang.typ;
+        typ.textContent = "Typ: " + (evenemang.typ || "Ej angiven");
         kort.append(typ);
 
         const kategori = document.createElement("p");
-        kategori.textContent = "Kategori: " + evenemang.kategori;
+        kategori.textContent =
+          "Kategori: " + (evenemang.kategori || "Ej angiven");
         kort.append(kategori);
 
         const datum = document.createElement("p");
         datum.textContent =
-          evenemang.datum + " kl. " + evenemang.tid;
+          (evenemang.datum || "Datum saknas") +
+          " kl. " + (evenemang.tid || "Tid saknas");
         kort.append(datum);
 
         const plats = document.createElement("p");
-        plats.textContent = "Plats: " + evenemang.plats;
+        plats.textContent = "Plats: " + (evenemang.plats || "Ej angiven");
         kort.append(plats);
 
         const villkor = document.createElement("p");
-        villkor.textContent = "Villkor: " + evenemang.villkor;
+        villkor.textContent =
+          "Villkor: " + (evenemang.villkor || "Inga särskilda villkor angivna");
         kort.append(villkor);
 
         const anmalda = hamtaEvenemangsanmalda(evenemang.id);
@@ -422,7 +444,7 @@ async function start() {
         const deltagare = document.createElement("p");
         deltagare.textContent =
           "Anmälda: " + anmalda.length +
-          " / " + evenemang.max_deltagare;
+          " / " + (evenemang.max_deltagare ?? "?");
         kort.append(deltagare);
 
         const villkorsFel = kontrolleraVillkor(evenemang, valtBarn);
@@ -512,7 +534,7 @@ async function start() {
 
     barnValjare.addEventListener("change", visaBarn);
 
-    // Visa träningar som standard när sidan öppnas.
+    // Visa träningar som standard.
     visaFlik("traningar");
     uppdateraBarn();
 
