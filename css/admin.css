@@ -9,3 +9,156 @@
    css/laget.css – ägs av Person 3 Roland
    css/admin.css – ägs av Person 1 Jolanda
    ========================================================================== */
+
+   /* ---------- Adminvy (css/admin.css – Jolanda) ----------
+   Läggs in under kommentaren som redan finns i admin.css.
+   Alla klasser börjar med "admin-" så att de inte krockar med andra vyer. */
+ 
+/* Adminmeny: vald knapp är fylld */
+ 
+.admin-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+}
+ 
+.admin-nav .knapp[aria-pressed="true"] {
+  color: #fff;
+  background: var(--accent);
+}
+ 
+/* Formulär och filter (streckad ram som i skissen) */
+ 
+.admin-formular,
+.admin-filter {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.75rem 1rem;
+  margin: 1rem 0 1.5rem;
+  padding: 1rem;
+  border: 1px dashed var(--kantlinje);
+  border-radius: 4px;
+}
+ 
+.admin-formular h3 {
+  margin: 0;
+}
+ 
+.admin-falt {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+ 
+.admin-falt label {
+  font-weight: 600;
+}
+ 
+.admin-falt input,
+.admin-falt select,
+.admin-falt textarea {
+  min-height: 2.75rem;
+  padding: 0.45rem 0.6rem;
+  font: inherit;
+  color: var(--text);
+  background: var(--bakgrund);
+  border: 1px solid #8a857c;
+  border-radius: 4px;
+}
+ 
+.admin-falt textarea {
+  resize: vertical;
+}
+
+.admin-falt [aria-invalid="true"] {
+  border-color: var(--obetald-kant);
+  border-width: 2px;
+}
+
+.admin-falt input:focus-visible,
+.admin-falt select:focus-visible,
+.admin-falt textarea:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+ 
+.admin-falt-bred,
+.admin-formular-knappar {
+  grid-column: 1 / -1;
+}
+ 
+.admin-formular-knappar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+ 
+.admin-fel {
+  margin: 0;
+  color: var(--obetald-kant);
+  font-weight: 600;
+}
+ 
+.admin-fel:empty {
+  display: none;
+}
+ 
+/* Kortrutnät: två kolumner för evenemang, tre för anmälningar */
+ 
+.admin-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+ 
+.admin-deltagarlista {
+  grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
+}
+ 
+.admin-lista .meddelande {
+  grid-column: 1 / -1;
+}
+ 
+.admin-kort {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 0;
+}
+ 
+.admin-kort h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1.1rem;
+}
+ 
+.admin-kort p {
+  margin: 0.1rem 0;
+}
+ 
+.admin-kort .admin-beskrivning {
+  margin-top: 0.4rem;
+  font-style: italic;
+}
+ 
+.admin-liten-text {
+  font-size: 0.9rem;
+}
+ 
+.admin-kort-knappar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.75rem;
+}
+ 
+.admin-kort-knappar .knapp {
+  min-height: 2.5rem;
+  padding: 0.4rem 0.9rem;
+}
+ 
+.admin-status {
+  min-height: 1.5rem;
+  font-weight: 600;
+}
