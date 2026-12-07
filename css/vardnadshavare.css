@@ -1,3 +1,7 @@
+/* Ägs av Daniel */
+/* Vårdnadshavarvy – egna stilar */
+
+/* Grundlayout */
 main {
   max-width: 1000px;
   margin: 0 auto;
@@ -5,7 +9,7 @@ main {
   color: #000000;
 }
 
-/* Titulos */
+/* Rubriker */
 main h1,
 main h2,
 main h3,
@@ -17,7 +21,7 @@ main h1 {
   margin-bottom: 24px;
 }
 
-/* Selector de niño */
+/* Välj barn */
 #valj-barn {
   display: block;
   width: 100%;
@@ -31,7 +35,7 @@ main h1 {
   font: inherit;
 }
 
-/* Selector de tutor */
+/* Välj vårdnadshavare */
 #valj-vardnadshavare {
   display: block;
   width: 100%;
@@ -45,13 +49,13 @@ main h1 {
   font: inherit;
 }
 
-/* Etiquetas */
+/* Etiketter */
 main label {
   color: #000000;
   font-weight: 600;
 }
 
-/* Pestañas: entrenamientos y eventos */
+/* Flikar: Träningar och evenemang */
 .vardnadshavare-flikar {
   display: flex;
   flex-wrap: wrap;
@@ -59,7 +63,7 @@ main label {
   margin: 24px 0;
 }
 
-/* Todos los botones de la sección */
+/* Alla knappar i vyn */
 main button {
   padding: 11px 18px;
   border: 2px solid #006231;
@@ -76,7 +80,7 @@ main button {
     transform 0.2s ease;
 }
 
-/* Efecto al pasar el ratón */
+/* Hovereffekt – när muspekaren förs över knappen */
 main button:hover:not(:disabled) {
   background-color: #004d26;
   border-color: #004d26;
@@ -84,7 +88,7 @@ main button:hover:not(:disabled) {
   transform: translateY(-1px);
 }
 
-/* Foco del teclado */
+/* Fokusmarkering för tangentbordsnavigering */
 main button:focus-visible,
 #valj-barn:focus-visible,
 #valj-vardnadshavare:focus-visible {
@@ -92,14 +96,14 @@ main button:focus-visible,
   outline-offset: 3px;
 }
 
-/* Pestaña seleccionada */
+/* Vald flik */
 .vardnadshavare-flikar button[aria-pressed="true"] {
   background-color: #004d26;
   border-color: #004d26;
   color: #ffffff;
 }
 
-/* Botones desactivados */
+/* Inaktiva knappar */
 main button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
@@ -107,7 +111,7 @@ main button:disabled {
   transform: none;
 }
 
-/* Tarjetas de entrenamientos y eventos */
+/* Kort för träningar och evenemang */
 .aktivitet-kort {
   margin: 18px 0;
   padding: 22px;
@@ -118,18 +122,18 @@ main button:disabled {
   box-shadow: 0 4px 14px rgb(15 23 42 / 6%);
 }
 
-/* Titulos de las tarjetas */
+/* Rubriker i aktivitetskorten */
 .aktivitet-kort h3 {
   margin-top: 0;
 }
 
-/* Texto de las tarjetas */
+/* Text i aktivitetskorten */
 .aktivitet-kort p {
   color: #000000;
   line-height: 1.6;
 }
 
-/* Adaptacion para moviles */
+/* Responsiv design för mobiltelefoner */
 @media (max-width: 600px) {
   main {
     padding: 18px 14px 30px;
@@ -137,33 +141,19 @@ main button:disabled {
 
   .vardnadshavare-flikar {
     display: grid;
-    grid-template-columns: 1
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .vardnadshavare-flikar button {
+    width: 100%;
+    padding: 12px 8px;
+  }
+
+  .aktivitet-kort {
+    padding: 16px;
+  }
+
+  main button {
+    min-height: 44px;
+  }
 }
-/* ägs av Daniel */
-/* ==========================================================================
-   style.css – gemensam grund-CSS (ägs av Person 1 - Jolanda)
-   Vyerna har egna filer (spelare.css, laget.css, ...) som länkas in efter
-   style.css i respektive .html fil.
-
-   css/spelare.css – ägs av Person 2 Nina
-   css/vardnadshavare.css – ägs av Person 4 Daniel
-   css/laget.css – ägs av Person 3 Roland
-   css/admin.css – ägs av Person 1 Jolanda
-   ========================================================================== */
-   
-/* ägs av Daniel */
-/* Vårdnadshavare – egna stilar */
-
-/* Grundlayout */
-/* ägs av Daniel */
-/* ==========================================================================
-   style.css – gemensam grund-CSS (ägs av Person 1 - Jolanda)
-   Vyerna har egna filer (spelare.css, laget.css, ...) som länkas in efter
-   style.css i respektive .html fil.
-
-   css/spelare.css – ägs av Person 2 Nina
-   css/vardnadshavare.css – ägs av Person 4 Daniel
-   css/laget.css – ägs av Person 3 Roland
-   css/admin.css – ägs av Person 1 Jolanda
-   ========================================================================== */
-   
