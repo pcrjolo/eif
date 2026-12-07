@@ -1,7 +1,20 @@
+/* Ägs av Daniel */
+/* Vårdnadshavarvy – egna stilar */
+
+/* Grundlayout */
 main {
   max-width: 1000px;
   margin: 0 auto;
   padding: 24px 20px 40px;
+  color: #000000;
+}
+
+/* Rubriker */
+main h1,
+main h2,
+main h3,
+.aktivitet-kort h3 {
+  color: #000000;
 }
 
 main h1 {
@@ -18,11 +31,31 @@ main h1 {
   border: 1px solid #cbd5e1;
   border-radius: 10px;
   background-color: #ffffff;
-  color: #1e293b;
+  color: #000000;
   font: inherit;
 }
 
-/* Flikar: Träningar och Evenemang */
+/* Välj vårdnadshavare */
+#valj-vardnadshavare {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  margin: 10px 0 24px;
+  padding: 12px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background-color: #ffffff;
+  color: #000000;
+  font: inherit;
+}
+
+/* Etiketter */
+main label {
+  color: #000000;
+  font-weight: 600;
+}
+
+/* Flikar: Träningar och evenemang */
 .vardnadshavare-flikar {
   display: flex;
   flex-wrap: wrap;
@@ -30,11 +63,12 @@ main h1 {
   margin: 24px 0;
 }
 
+/* Alla knappar i vyn */
 main button {
   padding: 11px 18px;
-  border: 1px solid #1d4ed8;
-  border-radius: 9px;
-  background-color: #1d4ed8;
+  border: 2px solid #006231;
+  border-radius: 12px;
+  background-color: #006231;
   color: #ffffff;
   font: inherit;
   font-weight: 600;
@@ -46,25 +80,27 @@ main button {
     transform 0.2s ease;
 }
 
-/* Hover: när muspekaren är över knappen */
+/* Hovereffekt – när muspekaren förs över knappen */
 main button:hover:not(:disabled) {
-  background-color: #1e40af;
-  border-color: #1e40af;
+  background-color: #004d26;
+  border-color: #004d26;
   box-shadow: 0 3px 8px rgb(15 23 42 / 15%);
   transform: translateY(-1px);
 }
 
-/* Tangentbordsfokus */
+/* Fokusmarkering för tangentbordsnavigering */
 main button:focus-visible,
-#valj-barn:focus-visible {
-  outline: 3px solid #93c5fd;
+#valj-barn:focus-visible,
+#valj-vardnadshavare:focus-visible {
+  outline: 3px solid #006231;
   outline-offset: 3px;
 }
 
 /* Vald flik */
 .vardnadshavare-flikar button[aria-pressed="true"] {
-  background-color: #17365d;
-  border-color: #17365d;
+  background-color: #004d26;
+  border-color: #004d26;
+  color: #ffffff;
 }
 
 /* Inaktiva knappar */
@@ -75,26 +111,29 @@ main button:disabled {
   transform: none;
 }
 
-/* Aktivitets- och evenemangskort */
+/* Kort för träningar och evenemang */
 .aktivitet-kort {
   margin: 18px 0;
   padding: 22px;
   border: 1px solid #e2e8f0;
   border-radius: 14px;
   background-color: #ffffff;
+  color: #000000;
   box-shadow: 0 4px 14px rgb(15 23 42 / 6%);
 }
 
+/* Rubriker i aktivitetskorten */
 .aktivitet-kort h3 {
   margin-top: 0;
-  color: #17365d;
 }
 
+/* Text i aktivitetskorten */
 .aktivitet-kort p {
+  color: #000000;
   line-height: 1.6;
 }
 
-/* Mobilanpassning */
+/* Responsiv design för mobiltelefoner */
 @media (max-width: 600px) {
   main {
     padding: 18px 14px 30px;
@@ -118,39 +157,3 @@ main button:disabled {
     min-height: 44px;
   }
 }
-.vardnadshavare-flikar button {
-  background-color: #17365d !important;
-  color: white !important;
-  border: 2px solid #d4a84b !important;
-  border-radius: 12px !important;
-  padding: 14px 24px !important;
-  font-weight: bold !important;
-}
-/* ägs av Daniel */
-/* ==========================================================================
-   style.css – gemensam grund-CSS (ägs av Person 1 - Jolanda)
-   Vyerna har egna filer (spelare.css, laget.css, ...) som länkas in efter
-   style.css i respektive .html fil.
-
-   css/spelare.css – ägs av Person 2 Nina
-   css/vardnadshavare.css – ägs av Person 4 Daniel
-   css/laget.css – ägs av Person 3 Roland
-   css/admin.css – ägs av Person 1 Jolanda
-   ========================================================================== */
-   
-/* ägs av Daniel */
-/* Vårdnadshavare – egna stilar */
-
-/* Grundlayout */
-/* ägs av Daniel */
-/* ==========================================================================
-   style.css – gemensam grund-CSS (ägs av Person 1 - Jolanda)
-   Vyerna har egna filer (spelare.css, laget.css, ...) som länkas in efter
-   style.css i respektive .html fil.
-
-   css/spelare.css – ägs av Person 2 Nina
-   css/vardnadshavare.css – ägs av Person 4 Daniel
-   css/laget.css – ägs av Person 3 Roland
-   css/admin.css – ägs av Person 1 Jolanda
-   ========================================================================== */
-   
