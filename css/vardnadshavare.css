@@ -2,13 +2,22 @@ main {
   max-width: 1000px;
   margin: 0 auto;
   padding: 24px 20px 40px;
+  color: #000000;
+}
+
+/* Titulos */
+main h1,
+main h2,
+main h3,
+.aktivitet-kort h3 {
+  color: #000000;
 }
 
 main h1 {
   margin-bottom: 24px;
 }
 
-/* Välj barn */
+/* Selector de niño */
 #valj-barn {
   display: block;
   width: 100%;
@@ -18,11 +27,31 @@ main h1 {
   border: 1px solid #cbd5e1;
   border-radius: 10px;
   background-color: #ffffff;
-  color: #1e293b;
+  color: #000000;
   font: inherit;
 }
 
-/* Flikar: Träningar och Evenemang */
+/* Selector de tutor */
+#valj-vardnadshavare {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  margin: 10px 0 24px;
+  padding: 12px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background-color: #ffffff;
+  color: #000000;
+  font: inherit;
+}
+
+/* Etiquetas */
+main label {
+  color: #000000;
+  font-weight: 600;
+}
+
+/* Pestañas: entrenamientos y eventos */
 .vardnadshavare-flikar {
   display: flex;
   flex-wrap: wrap;
@@ -30,11 +59,12 @@ main h1 {
   margin: 24px 0;
 }
 
+/* Todos los botones de la sección */
 main button {
   padding: 11px 18px;
-  border: 1px solid #1d4ed8;
-  border-radius: 9px;
-  background-color: #1d4ed8;
+  border: 2px solid #006231;
+  border-radius: 12px;
+  background-color: #006231;
   color: #ffffff;
   font: inherit;
   font-weight: 600;
@@ -46,28 +76,30 @@ main button {
     transform 0.2s ease;
 }
 
-/* Hover: när muspekaren är över knappen */
+/* Efecto al pasar el ratón */
 main button:hover:not(:disabled) {
-  background-color: #1e40af;
-  border-color: #1e40af;
+  background-color: #004d26;
+  border-color: #004d26;
   box-shadow: 0 3px 8px rgb(15 23 42 / 15%);
   transform: translateY(-1px);
 }
 
-/* Tangentbordsfokus */
+/* Foco del teclado */
 main button:focus-visible,
-#valj-barn:focus-visible {
-  outline: 3px solid #93c5fd;
+#valj-barn:focus-visible,
+#valj-vardnadshavare:focus-visible {
+  outline: 3px solid #006231;
   outline-offset: 3px;
 }
 
-/* Vald flik */
+/* Pestaña seleccionada */
 .vardnadshavare-flikar button[aria-pressed="true"] {
-  background-color: #17365d;
-  border-color: #17365d;
+  background-color: #004d26;
+  border-color: #004d26;
+  color: #ffffff;
 }
 
-/* Inaktiva knappar */
+/* Botones desactivados */
 main button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
@@ -75,26 +107,29 @@ main button:disabled {
   transform: none;
 }
 
-/* Aktivitets- och evenemangskort */
+/* Tarjetas de entrenamientos y eventos */
 .aktivitet-kort {
   margin: 18px 0;
   padding: 22px;
   border: 1px solid #e2e8f0;
   border-radius: 14px;
   background-color: #ffffff;
+  color: #000000;
   box-shadow: 0 4px 14px rgb(15 23 42 / 6%);
 }
 
+/* Titulos de las tarjetas */
 .aktivitet-kort h3 {
   margin-top: 0;
-  color: #17365d;
 }
 
+/* Texto de las tarjetas */
 .aktivitet-kort p {
+  color: #000000;
   line-height: 1.6;
 }
 
-/* Mobilanpassning */
+/* Adaptacion para moviles */
 @media (max-width: 600px) {
   main {
     padding: 18px 14px 30px;
@@ -102,29 +137,7 @@ main button:disabled {
 
   .vardnadshavare-flikar {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .vardnadshavare-flikar button {
-    width: 100%;
-    padding: 12px 8px;
-  }
-
-  .aktivitet-kort {
-    padding: 16px;
-  }
-
-  main button {
-    min-height: 44px;
-  }
-}
-.vardnadshavare-flikar button {
-  background-color: #17365d !important;
-  color: white !important;
-  border: 2px solid #d4a84b !important;
-  border-radius: 12px !important;
-  padding: 14px 24px !important;
-  font-weight: bold !important;
+    grid-template-columns: 1
 }
 /* ägs av Daniel */
 /* ==========================================================================
